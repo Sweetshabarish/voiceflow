@@ -3,24 +3,25 @@
 #   bash scripts/build_mac_app.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
 PY="${PYTHON:-python3}"
 "$PY" -m venv .venv-mac
 source .venv-mac/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements-mac.txt "pyinstaller>=6.16"
-python -m pip install vosk==0.3.45 || echo "vosk unavailable: optional 'Hey VoiceFlow' wake word will be off"
+python -m pip install vosk || echo "vosk unavailable: optional 'Hey VoiceFlow' wake word will be off"
 
 rm -rf build/mac dist/mac
 python -m PyInstaller --noconfirm --clean --windowed --onedir --name VoiceFlow \
   --osx-bundle-identifier app.voiceflow \
-  --icon voiceflow/assets/voiceflow-512.png \
-  --add-data "voiceflow/assets:voiceflow/assets" --paths . \
+  --icon "$ROOT/voiceflow/assets/voiceflow-512.png" \
+  --add-data "$ROOT/voiceflow/assets:voiceflow/assets" --paths "$ROOT" \
   --collect-all sherpa_onnx --collect-all ctranslate2 --collect-all faster_whisper \
   --collect-binaries onnxruntime --collect-data onnxruntime \
-  --collect-all sounddevice --collect-all _sounddevice_data --collect-all av \
+  --hidden-import sounddevice --collect-all _sounddevice_data --collect-all av \
   --collect-submodules pynput --hidden-import pynput.keyboard._darwin --hidden-import pynput.mouse._darwin \
   --distpath dist/mac --workpath build/mac --specpath build/mac \
-  start_voiceflow.pyw
+  "$ROOT/start_voiceflow.pyw"
 
 APP="dist/mac/VoiceFlow.app"
 PLIST="$APP/Contents/Info.plist"
