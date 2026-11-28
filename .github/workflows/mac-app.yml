@@ -34,12 +34,18 @@ jobs:
           PY
       - name: Self-test the packaged app (offline recognition on macOS)
         run: |
-          dist/mac/VoiceFlow.app/Contents/MacOS/VoiceFlow --data-dir ci-data --selftest tests/fixtures/speech.wav selftest.json || true
+          set +e
+          "$PWD/dist/mac/VoiceFlow.app/Contents/MacOS/VoiceFlow" --data-dir "$PWD/ci-data" --selftest "$PWD/tests/fixtures/speech.wav" "$PWD/selftest.json" > selftest.log 2>&1
+          echo "exit code: $?"
+          cat selftest.log
+          ls -la ci-data ci-data/models | head -30
           cat selftest.json
           python3 -c "import json,sys; r=json.load(open('selftest.json')); sys.exit(0 if r.get('ok') and r.get('text') else 1)"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: VoiceFlow-Mac
           path: |
             dist/VoiceFlow-Mac.dmg
             selftest.json
+            selftest.log
