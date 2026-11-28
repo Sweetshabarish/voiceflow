@@ -1,0 +1,12 @@
+# VoiceFlow for macOS (Apple Silicon). Install with: python3 -m pip install -r requirements-mac.txt
+faster-whisper==1.2.1
+sherpa-onnx==2.0.3
+onnxruntime==1.32.0
+sounddevice==0.5.6
+Pillow
+numpy
+pystray==0.19.5
+pynput>=1.8
+pyobjc-framework-Cocoa
+pyobjc-framework-Quartz
+pyobjc-framework-ApplicationServices

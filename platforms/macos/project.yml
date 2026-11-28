@@ -1,0 +1,54 @@
+name: VoiceFlowMac
+options:
+  bundleIdPrefix: com.voiceflow.personal
+  deploymentTarget:
+    macOS: '14.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    MACOSX_DEPLOYMENT_TARGET: '14.0'
+targets:
+  VoiceFlowCore:
+    type: framework
+    platform: macOS
+    sources: [Sources/VoiceFlowCore]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.voiceflow.personal.core
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+  VoiceFlowMac:
+    type: application
+    platform: macOS
+    sources: [Sources/VoiceFlowMac, Assets.xcassets]
+    dependencies:
+      - target: VoiceFlowCore
+    settings:
+      base:
+        INFOPLIST_FILE: Config/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/VoiceFlow.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.voiceflow.personal.mac
+        PRODUCT_NAME: VoiceFlow
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 0.1.0
+  VoiceFlowCoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/VoiceFlowCoreTests]
+    dependencies:
+      - target: VoiceFlowCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  VoiceFlowMac:
+    build:
+      targets:
+        VoiceFlowMac: all
+        VoiceFlowCoreTests: [test]
+    test:
+      targets: [VoiceFlowCoreTests]

@@ -1,0 +1,45 @@
+name: VoiceFlow for Mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["voiceflow/**", "scripts/build_mac_app.sh", "requirements-mac.txt", ".github/workflows/mac-app.yml"]
+
+jobs:
+  build:
+    runs-on: macos-14            # Apple Silicon (M1 and newer)
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build VoiceFlow.app and DMG
+        run: bash scripts/build_mac_app.sh
+      - name: Unit tests that run on macOS
+        run: |
+          source .venv-mac/bin/activate
+          python -m unittest tests.test_polish tests.test_flow tests.test_storage tests.test_macos -v
+      - name: Download the language models (for the self-test only)
+        run: |
+          source .venv-mac/bin/activate
+          python - <<'PY'
+          from pathlib import Path
+          from voiceflow.storage import Store
+          from voiceflow.flow import FlowEngine
+          from voiceflow.transcribe import Transcriber
+          store = Store(Path("ci-data"))
+          FlowEngine(store.cache_dir).prepare(store.load_settings(), print, Transcriber(store.cache_dir))
+          PY
+      - name: Self-test the packaged app (offline recognition on macOS)
+        run: |
+          dist/mac/VoiceFlow.app/Contents/MacOS/VoiceFlow --data-dir ci-data --selftest tests/fixtures/speech.wav selftest.json || true
+          cat selftest.json
+          python3 -c "import json,sys; r=json.load(open('selftest.json')); sys.exit(0 if r.get('ok') and r.get('text') else 1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceFlow-Mac
+          path: |
+            dist/VoiceFlow-Mac.dmg
+            selftest.json

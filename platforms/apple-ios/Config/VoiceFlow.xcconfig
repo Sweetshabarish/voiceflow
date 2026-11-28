@@ -1,0 +1,5 @@
+// Replace these three placeholders before signing for a real device.
+BUNDLE_PREFIX = com.example.voiceflow
+APP_GROUP_IDENTIFIER = group.com.example.voiceflow.ios
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+// Unsigned simulator CI can override CODE_SIGNING_ALLOWED=NO.

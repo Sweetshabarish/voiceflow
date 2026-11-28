@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="VoiceFlow">
+  <defs>
+    <linearGradient id="lime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E5FAB7"/>
+      <stop offset="1" stop-color="#C5EB88"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lime)"/>
+  <g fill="#172021">
+    <rect x="15" y="24" width="8" height="16" rx="4"/>
+    <rect x="28" y="15" width="8" height="34" rx="4"/>
+    <rect x="41" y="20" width="8" height="24" rx="4"/>
+  </g>
+</svg>
